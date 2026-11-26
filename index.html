@@ -22,7 +22,7 @@
       "name": "张可馨",
       "alternateName": "Zhang Kexin",
       "jobTitle": "服装设计师 / 艺术科技与商业硕士在读",
-      "email": "18058271580@163.com",
+      "email": ["kexinzhang3@ln.hk", "3317063384@qq.com"],
       "telephone": "+8618058271580",
       "address": { "@type": "PostalAddress", "addressLocality": "宁波", "addressCountry": "CN" },
       "alumniOf": [
@@ -273,6 +273,44 @@
       .nav-tab:hover { color: var(--ink); }
       .nav-tab.active { color: var(--ink); }
       .nav-tab.active::after { transform: scaleX(1); }
+
+      .dock__sound {
+        display: flex;
+        flex: 0 0 auto;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 3px;
+        margin-left: 6px;
+        padding: 0 13px;
+        border: 1px solid var(--accent);
+        background: var(--accent);
+        color: #fff;
+        text-align: center;
+        text-decoration: none;
+        transition: background 0.3s, color 0.3s;
+      }
+
+      .dock__sound span {
+        font-size: 0.78rem;
+        font-weight: 500;
+        line-height: 1;
+        white-space: nowrap;
+      }
+
+      .dock__sound small {
+        font-family: var(--font-mono);
+        font-size: 0.52rem;
+        letter-spacing: 0.14em;
+        line-height: 1;
+        text-transform: uppercase;
+      }
+
+      .dock__sound:hover,
+      .dock__sound:focus-visible {
+        background: transparent;
+        color: var(--accent);
+      }
 
       .dock__side {
         display: flex;
@@ -1494,6 +1532,7 @@
         .dock__nav { gap: 4px; }
         .nav-tab { padding: 0 6px; }
         .nav-tab::after { left: 6px; right: 6px; }
+        .dock__sound { margin-left: 2px; padding-inline: 9px; }
         .hero__inner { padding-bottom: 22px; }
         .hero__lead { margin-top: 30px; }
         .hero__spec b { font-size: 1.05rem; }
@@ -1545,6 +1584,9 @@
         <button class="nav-tab" data-view="honors" data-page-node-id="IUNLVIEa61bUv7hQ5dGAU9"><span class="nav-tab__cn" data-page-node-id="jOgEBchEeupdCqKHsd9opK">荣誉</span><span class="nav-tab__en" data-page-node-id="pQCUmqT8CLESJCia7zxkLl">Honors</span></button>
         <button class="nav-tab" data-view="contact" data-page-node-id="Fisxws7N3S9AjAkpNktOch"><span class="nav-tab__cn" data-page-node-id="QI8ilI1Op8lsk5SdvH7MGm">联系</span><span class="nav-tab__en" data-page-node-id="qjaAyICVd530YhT8rXKaQ2">Liaison</span></button>
       </nav>
+      <a class="dock__sound" href="./interactive-webpage-main/coco.html" aria-label="进入声音互动">
+        <span>声音互动</span><small>Sound</small>
+      </a>
       <div class="dock__side" data-page-node-id="VNsV5KTchvEUUiEMqA4N8h"><i data-page-node-id="v4KiX2B9eYf3UMlcOTlHij"></i>Available 2026.08</div>
       <div class="dock__progress" id="dockProgress" data-page-node-id="uvwO61iDBjdXxpOw6Ir8IQ"></div>
     </header>
@@ -1579,7 +1621,7 @@
           <div class="hero__bar" data-page-node-id="TMNTNmpeKueEU1rbUl3ny4">
             <div class="hero__cell" data-page-node-id="2ExznaTYaNJuJMSZAdOZpx"><span data-page-node-id="fBqrD33K9yToDw0erQRdup">Base</span><strong data-page-node-id="PCCKvRMcMDN4y8GDCssFxJ">浙江省宁波市</strong></div>
             <div class="hero__cell" data-page-node-id="XQZeabPq0bMB50s5Yluzh7"><span data-page-node-id="lU6TNPlCVSdoAmSZlB9jyi">Phone</span><strong data-page-node-id="g9kFULVztBX3IlZxbhyD21">(+86) 180-5827-1580</strong></div>
-            <div class="hero__cell" data-page-node-id="oZdd5Anhel3fW67GM0vNsK"><span data-page-node-id="1WohsHHrWGAwAYjPYcjpEZ">Mail</span><strong data-page-node-id="P9Hb4f2btdHYLwJRqfSv6W">18058271580@163.com</strong></div>
+            <div class="hero__cell" data-page-node-id="oZdd5Anhel3fW67GM0vNsK"><span data-page-node-id="1WohsHHrWGAwAYjPYcjpEZ">Mail</span><strong data-page-node-id="P9Hb4f2btdHYLwJRqfSv6W">kexinzhang3@ln.hk<br>3317063384@qq.com</strong></div>
             <div class="hero__cell" data-page-node-id="dawom62PXQqt2w09UQI2m6"><span data-page-node-id="t0to1cUCUFM5M9FGTjS8r4">Born</span><strong data-page-node-id="bEiyPbWQrDbTiTAniiqL6R">2004.01</strong></div>
             <div class="hero__cell" data-page-node-id="vvPWff2FkzBcRSkEvqe4wV"><span data-page-node-id="qOhzQZCKQSfWeJZwHTfX7Q">Local · CST</span><strong class="tick" id="clock" data-page-node-id="beDiCxPK7jvRNrlmWAaU2H">--:--:--</strong></div>
             <div class="hero__cue" data-page-node-id="HD6KmTfVyzLdgRnSSs8k9k"><span data-page-node-id="aWgv1UguHQY6RoQVrc2fUW">Scroll</span><i data-page-node-id="YLYsBofEAeCM8txyyFnL69"></i></div>
@@ -2143,11 +2185,11 @@
                 <div class="reveal" style="--i: 1" data-page-node-id="JovRNNeq5E5wcZ6kszeNFK">
                   <h3 style="font-family: var(--font-mono); font-size: 0.66rem; font-weight: 400; letter-spacing: 0.24em; text-transform: uppercase; color: var(--accent);" data-page-node-id="GVCv63fqZFEAG45vGxVQVl">Contact / 联系方式</h3>
                   <div class="contact-rows" data-page-node-id="shhECX6qHtzcHOTez5YVdl">
-                    <div data-page-node-id="l26QhLX98h1tdn5X9BeGyG"><span class="k" data-page-node-id="s5v2AQOtNhl07LZZBvRsQq">Mail</span><strong data-page-node-id="xZCVOR4huJ7r8zsw4J2MQf">18058271580@163.com</strong></div>
+                    <div data-page-node-id="l26QhLX98h1tdn5X9BeGyG"><span class="k" data-page-node-id="s5v2AQOtNhl07LZZBvRsQq">Mail</span><strong data-page-node-id="xZCVOR4huJ7r8zsw4J2MQf">kexinzhang3@ln.hk<br>3317063384@qq.com</strong></div>
                     <div data-page-node-id="LK8wse2zEdhc2fi412sFkb"><span class="k" data-page-node-id="4q55q2K09yCOyQu4RJGBJx">Phone</span><strong data-page-node-id="xAdYHyOR6iGJw1L1HDWidg">(+86) 180-5827-1580</strong></div>
                     <div data-page-node-id="r8TtHflbvcwWJQ1l7xmcu3"><span class="k" data-page-node-id="FtiyRCq5n6288PKQfcVtlY">Base</span><strong data-page-node-id="A58lDa6SJjAfbqYEDMzQVf">浙江省宁波市</strong></div>
                   </div>
-                  <a class="cta" href="mailto:18058271580@163.com" data-page-node-id="fCy0zOkGksWCdAMZHOgmC0">发送邮件 <i data-page-node-id="YIz9WDuGDcltRzxAMs6hvZ">→</i></a>
+                  <a class="cta" href="mailto:kexinzhang3@ln.hk,3317063384@qq.com" data-page-node-id="fCy0zOkGksWCdAMZHOgmC0">发送邮件 <i data-page-node-id="YIz9WDuGDcltRzxAMs6hvZ">→</i></a>
                 </div>
 
                 <div class="reveal" style="--i: 2" data-page-node-id="9oZZxY2F1HsxBA4to8jZyD">
@@ -2179,7 +2221,8 @@
             <div class="foot__grid" data-page-node-id="6ZHgCTgx2GgGGTkFu1ivpn">
               <div data-page-node-id="VlNsPrGFoECnShXpbCN0xW">
                 <h4 data-page-node-id="2nUrxkEAi23zPFrF04WP7k">联系方式</h4>
-                <p data-page-node-id="2CZbFurEGFFhB3VaF3GGsn">18058271580@163.com</p>
+                <p data-page-node-id="2CZbFurEGFFhB3VaF3GGsn">kexinzhang3@ln.hk</p>
+                <p>3317063384@qq.com</p>
                 <p data-page-node-id="5avSk8eCwAseQMEs9l86lk">(+86) 180-5827-1580</p>
                 <p data-page-node-id="xYpXSrIQ3t0coLMdXGuRJj">浙江省宁波市</p>
               </div>
