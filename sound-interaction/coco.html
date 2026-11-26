@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>声音互动 · 声波画笔</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{overflow:hidden;background:#f2efec;color:#100d0c;font-family:Inter,'HarmonyOS Sans SC','PingFang SC','Microsoft YaHei',sans-serif;user-select:none}
+canvas{display:block;position:fixed;top:0;left:0;width:100%;height:100%}
+#fabricCanvas{z-index:0}
+#c{z-index:1}
+
+/* Portfolio navigation */
+.sound-dock{position:fixed;inset:0 0 auto;z-index:110;height:62px;display:flex;align-items:center;justify-content:space-between;gap:20px;padding-inline:clamp(20px,5vw,72px);border-bottom:1px solid rgba(16,13,12,.1);background:rgba(227,224,221,.78);backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4)}
+.sound-dock a{color:inherit;text-decoration:none}
+.sound-dock__mark{display:flex;align-items:center;gap:9px;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.76rem;font-weight:500;letter-spacing:.16em}
+.sound-dock__mark i{width:7px;height:7px;background:#8e2436}
+.sound-dock__title{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.64rem;letter-spacing:.2em;color:#6b625e;text-transform:uppercase}
+.sound-dock__back{font-size:.76rem;letter-spacing:.06em;transition:color .25s}
+.sound-dock__back:hover,.sound-dock__back:focus-visible{color:#8e2436}
+
+/* 启动遮罩 */
+#overlay{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:80px 24px 24px;background:rgba(242,239,236,.94);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);transition:opacity .6s}
+#overlay.hidden{opacity:0;pointer-events:none}
+#overlay .eyebrow{margin-bottom:20px;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.66rem;letter-spacing:.28em;color:#8e2436;text-transform:uppercase}
+#overlay h1{font-family:Georgia,'Noto Serif SC',serif;font-size:clamp(2.4rem,6vw,5rem);font-weight:400;letter-spacing:.08em;color:#100d0c;margin-bottom:.3em}
+#overlay p{font-size:.96rem;color:#756e69;letter-spacing:.08em;margin-bottom:2.4em;text-align:center}
+#startBtn{padding:13px 42px;font-size:.9rem;font-weight:500;letter-spacing:.14em;color:#fff;background:#8e2436;border:1px solid #8e2436;border-radius:0;cursor:pointer;transition:color .25s,background .25s,transform .25s}
+#startBtn:hover,#startBtn:focus-visible{color:#8e2436;background:transparent;transform:translateY(-2px)}
+
+/* 底部工具栏 */
+#toolbar{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);z-index:50;display:flex;gap:8px;width:max-content;max-width:calc(100vw - 32px);overflow-x:auto;padding:10px 14px;border:1px solid rgba(16,13,12,.1);border-radius:2px;background:rgba(242,239,236,.88);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:0 8px 32px rgba(16,13,12,.08);opacity:0;pointer-events:none;transition:opacity .5s}
+#toolbar.show{opacity:1;pointer-events:auto}
+#toolbar button{padding:8px 14px;font-size:.8rem;font-weight:400;letter-spacing:.06em;color:#514944;background:rgba(255,255,255,.55);border:1px solid rgba(16,13,12,.1);border-radius:0;cursor:pointer;transition:background .2s,color .2s,transform .15s;white-space:nowrap}
+#toolbar button:hover{background:rgba(142,36,54,.08);color:#8e2436;transform:translateY(-1px)}
+#toolbar button.active{background:#8e2436;color:#fff;border-color:#8e2436}
+#shapePicker{display:flex;gap:5px;padding-right:8px;margin-right:2px;border-right:1px solid rgba(16,13,12,.16)}
+#shapePicker button{padding:8px 10px}
+
+/* 线条风格选择 */
+#lineStylePicker{position:fixed;top:calc(50% + 24px);left:20px;z-index:50;display:flex;flex-direction:column;gap:8px;padding:10px;border:1px solid rgba(16,13,12,.1);border-radius:2px;background:rgba(242,239,236,.82);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:0 8px 28px rgba(16,13,12,.07);opacity:0;pointer-events:none;transform:translateY(-50%) translateX(-8px);transition:opacity .5s,transform .5s}
+#lineStylePicker.show{opacity:1;pointer-events:auto;transform:translateY(-50%) translateX(0)}
+#lineStylePicker button{min-width:88px;padding:9px 10px;font-size:.76rem;letter-spacing:.04em;color:#514944;background:rgba(255,255,255,.55);border:1px solid rgba(16,13,12,.1);border-radius:0;cursor:pointer;transition:background .2s,color .2s,transform .15s;white-space:nowrap}
+#lineStylePicker button:hover{background:rgba(142,36,54,.08);color:#8e2436;transform:translateX(2px)}
+#lineStylePicker button.active{background:#8e2436;color:#fff;border-color:#8e2436}
+
+/* 画布面料选择 */
+#fabricPicker{position:fixed;top:calc(50% + 24px);right:20px;z-index:50;display:flex;flex-direction:column;gap:8px;padding:10px;border:1px solid rgba(16,13,12,.1);border-radius:2px;background:rgba(242,239,236,.82);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:0 8px 28px rgba(16,13,12,.07);opacity:0;pointer-events:none;transform:translateY(-50%) translateX(8px);transition:opacity .5s,transform .5s}
+#fabricPicker.show{opacity:1;pointer-events:auto;transform:translateY(-50%) translateX(0)}
+#fabricPicker button{display:flex;align-items:center;gap:8px;width:124px;padding:8px;font-size:.74rem;color:#514944;text-align:left;background:rgba(255,255,255,.55);border:1px solid rgba(16,13,12,.1);border-radius:0;cursor:pointer;transition:background .2s,border-color .2s,transform .15s;white-space:nowrap}
+#fabricPicker button:hover{background:rgba(255,255,255,.92);transform:translateX(-2px)}
+#fabricPicker button.active{color:#8e2436;border-color:rgba(142,36,54,.5);background:#fff}
+.fabric-swatch{width:26px;height:26px;flex-shrink:0;border:1px solid rgba(0,0,0,.12);border-radius:6px}
+.fabric-swatch[data-fabric="denim"]{background-color:#b9d1da;background-image:repeating-linear-gradient(55deg,transparent 0 3px,rgba(255,255,255,.7) 3px 4px,rgba(49,83,103,.35) 4px 5px)}
+.fabric-swatch[data-fabric="fine"]{background-color:#f5f3ed;background-image:repeating-linear-gradient(90deg,transparent 0 5px,rgba(115,127,128,.45) 5px 6px,rgba(255,255,255,.9) 6px 7px)}
+.fabric-swatch[data-fabric="coarse"]{background-color:#f5f3ed;background-image:repeating-linear-gradient(90deg,#f5f3ed 0 13px,#71879a 13px 27px,#f5f3ed 27px 39px)}
+.fabric-swatch[data-fabric="plaid"]{background-color:#9ca987;background-image:repeating-linear-gradient(0deg,transparent 0 8px,rgba(220,154,177,.62) 8px 15px,rgba(255,255,255,.6) 15px 19px,transparent 19px 30px),repeating-linear-gradient(90deg,transparent 0 11px,rgba(220,154,177,.62) 11px 18px,rgba(255,255,255,.6) 18px 22px,transparent 22px 34px)}
+@media(max-width:600px){.sound-dock{gap:8px;padding-inline:16px}.sound-dock__title{font-size:.54rem;letter-spacing:.12em}.sound-dock__back{font-size:.68rem}#lineStylePicker{left:10px;padding:8px}#lineStylePicker button{min-width:76px;padding:8px 6px;font-size:.7rem}#fabricPicker{right:10px;padding:8px}#fabricPicker button{width:112px;padding:7px;font-size:.7rem}.fabric-swatch{width:23px;height:23px}#toolbar{bottom:12px;gap:5px;padding:8px}#toolbar button{padding:8px 10px;font-size:.72rem}#shapePicker{gap:3px;padding-right:5px}#shapePicker button{padding-inline:7px}}
+
+/* 音量指示 */
+#volBar{position:fixed;top:82px;right:clamp(20px,5vw,72px);z-index:50;width:4px;height:80px;border-radius:2px;background:rgba(16,13,12,.1);overflow:hidden;opacity:0;transition:opacity .5s}
+#volBar.show{opacity:1}
+#volFill{position:absolute;bottom:0;width:100%;border-radius:2px;background:linear-gradient(to top,#8e2436,#c6838d);transition:height .05s}
+
+/* 模式标签 */
+#modeLabel{position:fixed;top:80px;left:clamp(20px,5vw,72px);z-index:50;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.68rem;letter-spacing:.14em;color:#8e2436;opacity:0;transition:opacity .5s}
+#modeLabel.show{opacity:1}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition-duration:.01ms!important;animation-duration:.01ms!important;animation-iteration-count:1!important}}
+</style>
+</head>
+<body>
+
+<canvas id="fabricCanvas" aria-hidden="true"></canvas>
+<canvas id="c"></canvas>
+
+<header class="sound-dock">
+  <a class="sound-dock__mark" href="../index.html#overview" aria-label="返回张可馨个人主页"><i aria-hidden="true"></i>Z—K</a>
+  <span class="sound-dock__title">Sound Interaction / 01</span>
+  <a class="sound-dock__back" href="../index.html#overview">返回作品集 <span aria-hidden="true">↗</span></a>
+</header>
+
+<div id="overlay">
+  <span class="eyebrow">Art &amp; Technology &amp; Business</span>
+  <h1>声波画笔</h1>
+  <p>对着麦克风说话或唱歌，用声音绘画</p>
+  <button id="startBtn">开始</button>
+</div>
+
+<div id="toolbar">
+  <button id="btnClear">清空</button>
+  <div id="shapePicker" aria-label="选择服装轮廓">
+    <button class="shapeBtn active" data-shape="square">正方形</button>
+    <button class="shapeBtn" data-shape="tshirt">T恤</button>
+    <button class="shapeBtn" data-shape="pants">长裤</button>
+  </div>
+    <button id="btnPause" aria-pressed="false">暂停绘画</button>
+  <button id="btnMode" class="active" data-mode="free">自由</button>
+  <button id="btnKaleido" data-mode="kaleido">万花筒</button>
+  <button id="btnSpiral" data-mode="spiral">螺旋</button>
+  <button id="btnSave">保存 PNG</button>
+</div>
+
+<div id="volBar"><div id="volFill"></div></div>
+<div id="modeLabel">自由模式</div>
+<div id="lineStylePicker" aria-label="选择线条风格">
+  <button class="lineStyleBtn" data-line-style="ink">水墨晕染</button>
+  <button class="lineStyleBtn active" data-line-style="classic">经典线条</button>
+</div>
+<div id="fabricPicker" aria-label="选择画布设计">
+  <button class="fabricBtn active" data-fabric="denim" aria-pressed="true"><span class="fabric-swatch" data-fabric="denim"></span>牛仔面料</button>
+  <button class="fabricBtn" data-fabric="fine" aria-pressed="false"><span class="fabric-swatch" data-fabric="fine"></span>棉麻细条</button>
+  <button class="fabricBtn" data-fabric="coarse" aria-pressed="false"><span class="fabric-swatch" data-fabric="coarse"></span>棉麻粗条</button>
+  <button class="fabricBtn" data-fabric="plaid" aria-pressed="false"><span class="fabric-swatch" data-fabric="plaid"></span>棉纱格纹</button>
+</div>
+
+<script>
+(() => {
+'use strict';
+
+/* ── DOM ── */
+const canvas    = document.getElementById('c');
+const ctx       = canvas.getContext('2d');
+const fabricCanvas = document.getElementById('fabricCanvas');
+const fabricCtx = fabricCanvas.getContext('2d');
+const overlay   = document.getElementById('overlay');
+const startBtn  = document.getElementById('startBtn');
+const toolbar   = document.getElementById('toolbar');
+const btnClear  = document.getElementById('btnClear');
+const btnMode   = document.getElementById('btnMode');
+const btnKaleido= document.getElementById('btnKaleido');
+const btnSpiral = document.getElementById('btnSpiral');
+const btnSave   = document.getElementById('btnSave');
+const btnPause  = document.getElementById('btnPause');
+const shapeButtons = [...document.querySelectorAll('.shapeBtn')];
+const lineStylePicker = document.getElementById('lineStylePicker');
+const lineStyleButtons = [...document.querySelectorAll('.lineStyleBtn')];
+const fabricPicker = document.getElementById('fabricPicker');
+const fabricButtons = [...document.querySelectorAll('.fabricBtn')];
+const volBar    = document.getElementById('volBar');
+const volFill   = document.getElementById('volFill');
+const modeLabel = document.getElementById('modeLabel');
+
+/* ── State ── */
+let W, H;
+let audioCtx, analyser, freqData, timeData;
+let running = false;
+let paused = false;
+let mode = 'free';           // free | kaleido | spiral
+let shape = 'square';        // square | tshirt | pants
+let lineStyle = 'classic';   // ink | classic
+let fabricStyle = 'denim';
+let t  = 0;
+let hue = 0;
+let prevX = null, prevY = null;
+// 万花筒上一帧的镜像点
+let prevKaleidoPts = null;
+// 平滑后的 rms / freq
+let smoothRms  = 0;
+let smoothFreq = 200;
+
+/* ── Resize ── */
+function resize() {
+  const dpr = window.devicePixelRatio || 1;
+  W = window.innerWidth;
+  H = window.innerHeight;
+  canvas.width  = W * dpr;
+  canvas.height = H * dpr;
+  fabricCanvas.width = W * dpr;
+  fabricCanvas.height = H * dpr;
+  canvas.style.width  = W + 'px';
+  canvas.style.height = H + 'px';
+  fabricCanvas.style.width = W + 'px';
+  fabricCanvas.style.height = H + 'px';
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  fabricCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  drawFabricBackground();
+}
+window.addEventListener('resize', resize);
+resize();
+
+/* ── Audio Init ── */
+async function initAudio() {
+  const stream = await navigator.mediaDevices.getUserMedia({
+    audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false }
+  });
+  audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  const src = audioCtx.createMediaStreamSource(stream);
+  analyser = audioCtx.createAnalyser();
+  analyser.fftSize = 2048;
+  analyser.smoothingTimeConstant = 0.8;
+  src.connect(analyser);
+  freqData = new Uint8Array(analyser.frequencyBinCount);
+  timeData = new Uint8Array(analyser.fftSize);
+}
+
+/* ── Audio Analysis ── */
+function getRMS() {
+  analyser.getByteTimeDomainData(timeData);
+  let sum = 0;
+  for (let i = 0; i < timeData.length; i++) {
+    const v = (timeData[i] - 128) / 128;
+    sum += v * v;
+  }
+  return Math.sqrt(sum / timeData.length);
+}
+
+function getDominantFreq() {
+  analyser.getByteFrequencyData(freqData);
+  let maxVal = 0, maxIdx = 0;
+  // 只关注 60Hz ~ 4000Hz 范围
+  const minBin = Math.floor(60 * analyser.fftSize / audioCtx.sampleRate);
+  const maxBin = Math.min(Math.floor(4000 * analyser.fftSize / audioCtx.sampleRate), freqData.length);
+  for (let i = minBin; i < maxBin; i++) {
+    if (freqData[i] > maxVal) { maxVal = freqData[i]; maxIdx = i; }
+  }
+  return maxIdx * audioCtx.sampleRate / analyser.fftSize;
+}
+
+/* ── Drawing Helpers ── */
+function drawSeg(x1, y1, x2, y2, lw, color, alpha) {
+  ctx.save();
+  if (lineStyle === 'ink') {
+    const diameter = lw * 5;
+    const distance = Math.hypot(x2 - x1, y2 - y1);
+    const spacing = Math.max(1, diameter * 0.38);
+    const steps = Math.max(1, Math.ceil(distance / spacing));
+    ctx.fillStyle = color;
+    ctx.globalAlpha = Math.max(alpha * 0.55, 0.12);
+    ctx.shadowColor = color;
+    ctx.shadowBlur = Math.min(diameter * 0.55, 38);
+    for (let i = 0; i <= steps; i++) {
+      const progress = i / steps;
+      ctx.beginPath();
+      ctx.arc(x1 + (x2 - x1) * progress, y1 + (y2 - y1) * progress, diameter / 2, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+    return;
+  }
+
+  const paint = (width, opacity, blur) => {
+    ctx.beginPath();
+    ctx.moveTo(x1, y1);
+    ctx.lineTo(x2, y2);
+    ctx.strokeStyle = color;
+    ctx.lineWidth = width;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.globalAlpha = opacity;
+    ctx.shadowColor = color;
+    ctx.shadowBlur = blur;
+    ctx.stroke();
+  };
+
+  paint(lw, alpha, Math.min(lw * 2, 30));
+  ctx.restore();
+}
+
+function getShapePath() {
+  const width = Math.min(W * 0.62, 500);
+  const height = Math.min(H * 0.68, 560);
+  const left = (W - width) / 2;
+  const top = Math.max(76, (H - height) / 2 - 12);
+  const cx = W / 2;
+  const path = new Path2D();
+
+  if (shape === 'square') {
+    const size = Math.min(W * 0.62, H * 0.68, 520);
+    const squareLeft = cx - size / 2;
+    const squareTop = (H - size) / 2;
+    path.rect(squareLeft, squareTop, size, size);
+  } else if (shape === 'tshirt') {
+    path.moveTo(cx - width * .18, top);
+    path.lineTo(cx - width * .48, top + height * .17);
+    path.lineTo(cx - width * .35, top + height * .38);
+    path.lineTo(cx - width * .23, top + height * .29);
+    path.lineTo(cx - width * .2, top + height);
+    path.lineTo(cx + width * .2, top + height);
+    path.lineTo(cx + width * .23, top + height * .29);
+    path.lineTo(cx + width * .35, top + height * .38);
+    path.lineTo(cx + width * .48, top + height * .17);
+    path.lineTo(cx + width * .18, top);
+    path.quadraticCurveTo(cx, top + height * .08, cx - width * .18, top);
+    path.closePath();
+  } else {
+    path.moveTo(cx - width * .27, top);
+    path.lineTo(cx + width * .27, top);
+    path.lineTo(cx + width * .23, top + height * .43);
+    path.lineTo(cx + width * .2, top + height);
+    path.lineTo(cx + width * .03, top + height);
+    path.lineTo(cx - width * .01, top + height * .48);
+    path.lineTo(cx - width * .03, top + height);
+    path.lineTo(cx - width * .2, top + height);
+    path.lineTo(cx - width * .23, top + height * .43);
+    path.closePath();
+  }
+  return path;
+}
+
+function drawShapeOutline() {
+  const path = getShapePath();
+  fabricCtx.save();
+  fabricCtx.strokeStyle = 'rgba(34,34,34,.28)';
+  fabricCtx.lineWidth = 1.5;
+  fabricCtx.setLineDash([5, 7]);
+  fabricCtx.stroke(path);
+  fabricCtx.restore();
+}
+
+function drawFabricBackground() {
+  const tile = document.createElement('canvas');
+  const tileCtx = tile.getContext('2d');
+
+  if (fabricStyle === 'denim') {
+    tile.width = tile.height = 48;
+    tileCtx.fillStyle = '#b9d1da';
+    tileCtx.fillRect(0, 0, 48, 48);
+    for (let offset = -48; offset < 96; offset += 7) {
+      tileCtx.beginPath();
+      tileCtx.moveTo(offset, 0);
+      tileCtx.lineTo(offset + 48, 48);
+      tileCtx.strokeStyle = 'rgba(255,255,255,.72)';
+      tileCtx.lineWidth = 2;
+      tileCtx.stroke();
+      tileCtx.beginPath();
+      tileCtx.moveTo(offset + 3, 0);
+      tileCtx.lineTo(offset + 51, 48);
+      tileCtx.strokeStyle = 'rgba(48,79,100,.32)';
+      tileCtx.lineWidth = 1.5;
+      tileCtx.stroke();
+    }
+  } else if (fabricStyle === 'fine') {
+    tile.width = 32;
+    tile.height = 40;
+    tileCtx.fillStyle = '#f3f1e9';
+    tileCtx.fillRect(0, 0, tile.width, tile.height);
+    for (let x = 5; x < tile.width; x += 8) {
+      tileCtx.fillStyle = 'rgba(102,116,119,.42)';
+      tileCtx.fillRect(x, 0, 1, tile.height);
+      tileCtx.fillStyle = 'rgba(255,255,255,.9)';
+      tileCtx.fillRect(x + 1, 0, 1, tile.height);
+    }
+    tileCtx.fillStyle = 'rgba(52,62,70,.55)';
+    for (let y = 2; y < tile.height; y += 6) tileCtx.fillRect(25, y, 2, 2);
+  } else if (fabricStyle === 'coarse') {
+    tile.width = 120;
+    tile.height = 48;
+    tileCtx.fillStyle = '#f3f1e9';
+    tileCtx.fillRect(0, 0, tile.width, tile.height);
+    tileCtx.fillStyle = '#71879a';
+    tileCtx.fillRect(24, 0, 30, tile.height);
+    tileCtx.fillRect(96, 0, 18, tile.height);
+    tileCtx.fillStyle = 'rgba(255,255,255,.72)';
+    tileCtx.fillRect(20, 0, 4, tile.height);
+    tileCtx.fillRect(54, 0, 5, tile.height);
+    tileCtx.fillRect(91, 0, 5, tile.height);
+  } else {
+    tile.width = tile.height = 120;
+    tileCtx.fillStyle = '#9ca987';
+    tileCtx.fillRect(0, 0, 120, 120);
+    tileCtx.fillStyle = 'rgba(222,160,180,.72)';
+    tileCtx.fillRect(0, 12, 120, 25);
+    tileCtx.fillRect(14, 0, 25, 120);
+    tileCtx.fillRect(0, 82, 120, 20);
+    tileCtx.fillRect(78, 0, 20, 120);
+    tileCtx.fillStyle = 'rgba(255,255,255,.62)';
+    tileCtx.fillRect(0, 37, 120, 9);
+    tileCtx.fillRect(0, 102, 120, 8);
+    tileCtx.fillRect(39, 0, 8, 120);
+    tileCtx.fillRect(98, 0, 8, 120);
+    tileCtx.fillStyle = 'rgba(79,94,67,.2)';
+    tileCtx.fillRect(0, 46, 120, 3);
+    tileCtx.fillRect(47, 0, 3, 120);
+  }
+
+  fabricCtx.fillStyle = '#f2efec';
+  fabricCtx.fillRect(0, 0, W, H);
+  fabricCtx.save();
+  fabricCtx.clip(getShapePath());
+  fabricCtx.fillStyle = fabricCtx.createPattern(tile, 'repeat');
+  fabricCtx.fillRect(0, 0, W, H);
+  fabricCtx.restore();
+  drawShapeOutline();
+}
+
+/* ── Position: Lissajous + 声音偏移 ── */
+function basePos(t, rms, freq) {
+  // Lissajous 参数随声音变化
+  const a = 3 + Math.round(freq / 500) % 5;   // 3~7
+  const b = 2 + Math.round(freq / 700) % 4;   // 2~5
+  const delta = t * 0.15;
+  const ampX = W * (0.28 + rms * 0.15);
+  const ampY = H * (0.25 + rms * 0.12);
+  const noiseX = rms * 120 * Math.sin(t * 7.3 + freq * 0.01);
+  const noiseY = rms * 100 * Math.cos(t * 5.7 + freq * 0.013);
+  return {
+    x: W * 0.5 + ampX * Math.sin(a * t * 0.35 + delta) + noiseX,
+    y: H * 0.5 + ampY * Math.cos(b * t * 0.28 + delta * 0.7) + noiseY
+  };
+}
+
+/* ── Position: 螺旋模式 ── */
+function spiralPos(t, rms, freq) {
+  const base = basePos(t, rms, freq);
+  const cx = W / 2, cy = H / 2;
+  const dx = base.x - cx, dy = base.y - cy;
+  const dist = Math.sqrt(dx * dx + dy * dy);
+  const angle = Math.atan2(dy, dx);
+  // 螺旋扭曲
+  const spiralAngle = angle + rms * 2.5 + t * 0.5;
+  const spiralDist  = dist * (0.6 + 0.4 * Math.sin(t * 0.8 + freq * 0.005));
+  return {
+    x: cx + spiralDist * Math.cos(spiralAngle),
+    y: cy + spiralDist * Math.sin(spiralAngle)
+  };
+}
+
+/* ── 万花筒镜像点 ── */
+const KALEIDO_N = 8;
+function mirrorPoints(x, y) {
+  const cx = W / 2, cy = H / 2;
+  const dx = x - cx, dy = y - cy;
+  const pts = [];
+  for (let i = 0; i < KALEIDO_N; i++) {
+    const a = (Math.PI * 2 / KALEIDO_N) * i;
+    const cos = Math.cos(a), sin = Math.sin(a);
+    // 旋转
+    pts.push({ x: cx + dx * cos - dy * sin, y: cy + dx * sin + dy * cos });
+    // 镜像
+    pts.push({ x: cx + dx * cos + dy * sin, y: cy + dx * sin - dy * cos });
+  }
+  return pts;
+}
+
+/* ── Main Loop ── */
+function frame() {
+  if (!running || paused) return;
+  requestAnimationFrame(frame);
+
+  const rawRms  = getRMS();
+  const rawFreq = getDominantFreq();
+
+  // 平滑
+  smoothRms  = smoothRms  * 0.7 + rawRms  * 0.3;
+  smoothFreq = smoothFreq * 0.85 + rawFreq * 0.15;
+
+  const normRms  = Math.min(smoothRms * 5, 1);
+  const normFreq = Math.min(smoothFreq / 3000, 1);
+
+  // 音量控制粗细，音高控制透明度：高音更虚，低音更实
+  const lineW = 0.45 + Math.pow(normRms, 1.45) * 38;
+  hue = (normFreq * 260 + t * 10) % 360;     // 低频暖 → 高频冷
+  const sat = 45 + normRms * 55;
+  const lum = 42 + normRms * 18;
+  const color = `hsl(${hue},${sat}%,${lum}%)`;
+  const pitchOpacity = 1 - normFreq;
+  const alpha = (0.1 + normRms * 0.78) * (0.35 + pitchOpacity * 0.65);
+
+  t += 0.014 + normRms * 0.05;
+
+  // 音量条
+  volFill.style.height = (normRms * 100) + '%';
+
+  if (normRms < 0.015) {
+    prevX = prevY = null;
+    prevKaleidoPts = null;
+    return;
+  }
+
+  const shapePath = getShapePath();
+  ctx.save();
+  ctx.clip(shapePath);
+
+  /* ── 自由模式 ── */
+  if (mode === 'free') {
+    const pos = basePos(t, smoothRms, smoothFreq);
+    if (prevX !== null) {
+      drawSeg(prevX, prevY, pos.x, pos.y, lineW, color, alpha);
+    }
+    prevX = pos.x; prevY = pos.y;
+  }
+
+  /* ── 螺旋模式 ── */
+  else if (mode === 'spiral') {
+    const pos = spiralPos(t, smoothRms, smoothFreq);
+    if (prevX !== null) {
+      drawSeg(prevX, prevY, pos.x, pos.y, lineW * 0.85, color, alpha);
+    }
+    prevX = pos.x; prevY = pos.y;
+  }
+
+  /* ── 万花筒模式 ── */
+  else if (mode === 'kaleido') {
+    const pos = basePos(t, smoothRms, smoothFreq);
+    const pts = mirrorPoints(pos.x, pos.y);
+
+    if (prevKaleidoPts && prevKaleidoPts.length === pts.length) {
+      for (let i = 0; i < pts.length; i++) {
+        // 相邻两点间也画线，形成花瓣
+        const ni = (i + 1) % pts.length;
+        drawSeg(
+          prevKaleidoPts[i].x, prevKaleidoPts[i].y,
+          pts[i].x, pts[i].y,
+          lineW * 0.55, color, alpha * 0.7
+        );
+      }
+    }
+    prevKaleidoPts = pts.map(p => ({ x: p.x, y: p.y }));
+  }
+  ctx.restore();
+}
+
+/* ── Mode Switching ── */
+const modeButtons = { free: btnMode, kaleido: btnKaleido, spiral: btnSpiral };
+const modeNames   = { free: '自由模式', kaleido: '万花筒模式', spiral: '螺旋模式' };
+function setMode(m) {
+  mode = m;
+  prevX = prevY = null;
+  prevKaleidoPts = null;
+  Object.values(modeButtons).forEach(b => b.classList.remove('active'));
+  modeButtons[m].classList.add('active');
+  modeLabel.textContent = modeNames[m];
+}
+btnMode.addEventListener('click',    () => setMode('free'));
+btnKaleido.addEventListener('click', () => setMode('kaleido'));
+btnSpiral.addEventListener('click',  () => setMode('spiral'));
+
+btnPause.addEventListener('click', () => {
+  paused = !paused;
+  btnPause.textContent = paused ? '继续绘画' : '暂停绘画';
+  btnPause.setAttribute('aria-pressed', String(paused));
+  modeLabel.textContent = paused ? '已暂停' : modeNames[mode];
+  if (!paused) requestAnimationFrame(frame);
+});
+
+shapeButtons.forEach(button => {
+  button.addEventListener('click', () => {
+    shape = button.dataset.shape;
+    shapeButtons.forEach(item => item.classList.toggle('active', item === button));
+    ctx.clearRect(0, 0, W, H);
+    prevX = prevY = null;
+    prevKaleidoPts = null;
+    drawFabricBackground();
+  });
+});
+
+lineStyleButtons.forEach(button => {
+  button.addEventListener('click', () => {
+    lineStyle = button.dataset.lineStyle;
+    lineStyleButtons.forEach(item => item.classList.toggle('active', item === button));
+  });
+});
+
+fabricButtons.forEach(button => {
+  button.addEventListener('click', () => {
+    fabricStyle = button.dataset.fabric;
+    fabricButtons.forEach(item => {
+      const active = item === button;
+      item.classList.toggle('active', active);
+      item.setAttribute('aria-pressed', String(active));
+    });
+    prevX = prevY = null;
+    prevKaleidoPts = null;
+    drawFabricBackground();
+  });
+});
+
+/* ── Clear ── */
+btnClear.addEventListener('click', () => {
+  ctx.clearRect(0, 0, W, H);
+  prevX = prevY = null;
+  prevKaleidoPts = null;
+  drawShapeOutline();
+});
+
+/* ── Save ── */
+btnSave.addEventListener('click', () => {
+  const exportCanvas = document.createElement('canvas');
+  exportCanvas.width = canvas.width;
+  exportCanvas.height = canvas.height;
+  const exportCtx = exportCanvas.getContext('2d');
+  exportCtx.drawImage(fabricCanvas, 0, 0);
+  exportCtx.drawImage(canvas, 0, 0);
+  const link = document.createElement('a');
+  link.download = '声波画笔_' + Date.now() + '.png';
+  link.href = exportCanvas.toDataURL('image/png');
+  link.click();
+});
+
+/* ── Start ── */
+startBtn.addEventListener('click', async () => {
+  try {
+    await initAudio();
+  } catch (e) {
+    alert('无法访问麦克风：' + e.message);
+    return;
+  }
+  overlay.classList.add('hidden');
+  toolbar.classList.add('show');
+  volBar.classList.add('show');
+  modeLabel.classList.add('show');
+  lineStylePicker.classList.add('show');
+  fabricPicker.classList.add('show');
+  paused = false;
+  btnPause.textContent = '暂停绘画';
+  btnPause.setAttribute('aria-pressed', 'false');
+  running = true;
+  requestAnimationFrame(frame);
+});
+
+})();
+</script>
+</body>
+</html>
