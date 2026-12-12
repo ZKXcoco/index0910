@@ -945,6 +945,56 @@
         gap: clamp(22px, 3.4vw, 48px);
       }
 
+      .portrait-carousel { min-width: 0; }
+
+      .portrait-carousel__track {
+        position: relative;
+        display: flex;
+        gap: 14px;
+        overflow-x: auto;
+        padding: 2px 2px 10px;
+        scroll-snap-type: x mandatory;
+        scrollbar-color: var(--rule-2) transparent;
+        scrollbar-width: thin;
+      }
+
+      .portrait-card {
+        flex: 0 0 clamp(150px, 30%, 220px);
+        margin: 0;
+        scroll-snap-align: start;
+        cursor: zoom-in;
+      }
+
+      .portrait-card .portfolio-visual { aspect-ratio: 3 / 4; }
+      .portrait-card .portfolio-visual img { object-fit: cover; }
+      .portrait-card .portfolio-content { padding-top: 8px; margin-top: 8px; }
+      .portrait-card .portfolio-content h4 { font-size: 1rem; }
+      .portrait-card .portfolio-content p { margin-top: 4px; font-size: 0.76rem; }
+
+      .portrait-carousel__controls {
+        display: flex;
+        justify-content: flex-end;
+        align-items: center;
+        gap: 8px;
+        margin-top: 8px;
+        color: var(--muted);
+        font-family: var(--font-mono);
+        font-size: 0.68rem;
+      }
+
+      .portrait-carousel__control {
+        min-width: 34px;
+        padding: 4px 8px;
+        border: 1px solid var(--rule-2);
+        background: transparent;
+        color: var(--ink);
+        cursor: pointer;
+      }
+
+      .portrait-carousel__control:hover { border-color: var(--accent); color: var(--accent); }
+      .portrait-carousel__control:focus-visible,
+      .portrait-card:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
       .portfolio-item {
         cursor: pointer;
         display: flex;
@@ -1750,27 +1800,54 @@
 
                 <div class="block reveal" style="--i: 1" data-page-node-id="3fwRhc5g6aSwLjCShdVo3z">
                   <h3 data-page-node-id="FWNYw9OTKOyWM6aD70tCbJ">Portrait / 影像</h3>
-                  <div class="portfolio-grid" style="grid-template-columns: 1fr; gap: 18px;" data-page-node-id="VKtUxTPa9POOFtK2SzG8kT">
-                    <figure class="portfolio-item" style="cursor: default;" data-page-node-id="zDTNloqoa3pt0SN66CTKPR">
-                      <div class="portfolio-visual" style="aspect-ratio: 3 / 4;" data-page-node-id="2yn3ofATkuU7WcLP1FsQSj">
-                        <img src="证件照.jpg" alt="证件照" data-page-node-id="r4znSEQtASzQw2JAEdcCtp" />
-                        <span class="idx" data-page-node-id="Tlt5vq3iazPzn9DHHSA3k0">ID</span>
-                      </div>
-                      <figcaption class="portfolio-content" data-page-node-id="Zm9Dn3dmmbq854BmQ9mpVb">
-                        <h4 data-page-node-id="pFGTG9XupMaqdAyKJliNrK">证件照</h4>
-                        <p data-page-node-id="Tw3DUiriTnja7mxMC3G37x">张可馨 · 服装与服饰设计</p>
-                      </figcaption>
-                    </figure>
-                    <figure class="portfolio-item" style="cursor: default;" data-page-node-id="4ZHEDbSw7gGe5u6zW9ov5y">
-                      <div class="portfolio-visual" style="aspect-ratio: 3 / 4;" data-page-node-id="pql25JaUVimj2H3b0FD36W">
-                        <img src="生活照.jpg" alt="生活照" data-page-node-id="rHf8WQgVOaHPBtBlwCO3xf" />
-                        <span class="idx" data-page-node-id="9xtqpqtbyZgApLaat65jQW">LIFE</span>
-                      </div>
-                      <figcaption class="portfolio-content" data-page-node-id="fGZTSn1ZsvRc68xvA1QL38">
-                        <h4 data-page-node-id="hTHiHg7gFg5SSAL4heENAO">生活照</h4>
-                        <p data-page-node-id="Tk1HoDcoYIPRk1ylHGmvmA">日常记录</p>
-                      </figcaption>
-                    </figure>
+                  <div class="portrait-carousel" aria-label="个人照片轮播">
+                    <div class="portrait-carousel__track">
+                      <figure class="portfolio-item portrait-card" tabindex="0" role="button" aria-label="放大查看：证件照">
+                        <div class="portfolio-visual">
+                          <img src="./个人照片/证件照.png" alt="证件照" loading="lazy" />
+                          <span class="idx">ID</span>
+                        </div>
+                        <figcaption class="portfolio-content">
+                          <h4>证件照</h4>
+                          <p>张可馨 · 服装与服饰设计</p>
+                        </figcaption>
+                      </figure>
+                      <figure class="portfolio-item portrait-card" tabindex="0" role="button" aria-label="放大查看：生活照1">
+                        <div class="portfolio-visual">
+                          <img src="./个人照片/生活照1.jpg" alt="生活照1" loading="lazy" />
+                          <span class="idx">LIFE 01</span>
+                        </div>
+                        <figcaption class="portfolio-content">
+                          <h4>生活照1</h4>
+                          <p>日常记录</p>
+                        </figcaption>
+                      </figure>
+                      <figure class="portfolio-item portrait-card" tabindex="0" role="button" aria-label="放大查看：生活照2">
+                        <div class="portfolio-visual">
+                          <img src="./个人照片/生活照2.jpg" alt="生活照2" loading="lazy" />
+                          <span class="idx">LIFE 02</span>
+                        </div>
+                        <figcaption class="portfolio-content">
+                          <h4>生活照2</h4>
+                          <p>日常记录</p>
+                        </figcaption>
+                      </figure>
+                      <figure class="portfolio-item portrait-card" tabindex="0" role="button" aria-label="放大查看：生活照3">
+                        <div class="portfolio-visual">
+                          <img src="./个人照片/生活照3.jpg" alt="生活照3" loading="lazy" />
+                          <span class="idx">LIFE 03</span>
+                        </div>
+                        <figcaption class="portfolio-content">
+                          <h4>生活照3</h4>
+                          <p>日常记录</p>
+                        </figcaption>
+                      </figure>
+                    </div>
+                    <div class="portrait-carousel__controls">
+                      <span class="portrait-carousel__position" aria-live="polite">01 / 04</span>
+                      <button class="portrait-carousel__control" type="button" data-portrait-step="-1" aria-label="上一张个人照片">←</button>
+                      <button class="portrait-carousel__control" type="button" data-portrait-step="1" aria-label="下一张个人照片">→</button>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -2716,7 +2793,13 @@
       }
 
       tabs.forEach((tab) => {
-        tab.addEventListener('click', () => goToView(tab.dataset.view));
+        tab.addEventListener('click', () => {
+          if (tab.dataset.view === 'portfolio') {
+            window.location.href = './服装作品集.html';
+            return;
+          }
+          goToView(tab.dataset.view);
+        });
       });
 
       document.querySelectorAll('[data-goto]').forEach((el) => {
@@ -2788,6 +2871,7 @@
       };
 
       let detailCards = [];
+      let viewerCards = [];
 
       function renderDetailGallery(project) {
         const gallery = projectGalleries[project] || projectGalleries.lily;
@@ -2842,10 +2926,10 @@
       }
 
       function renderViewerImage() {
-        const image = detailCards[currentImage].querySelector('img');
+        const image = viewerCards[currentImage].querySelector('img');
         viewerImage.src = image.src;
         viewerImage.alt = image.alt;
-        viewerCaption.textContent = `${image.alt} ${currentImage + 1} / ${detailCards.length}`;
+        viewerCaption.textContent = `${image.alt} ${currentImage + 1} / ${viewerCards.length}`;
         panX = 0;
         panY = 0;
         applyViewerTransform();
@@ -2860,7 +2944,8 @@
         applyViewerTransform();
       }
 
-      function openViewer(index) {
+      function openViewer(index, cards = detailCards) {
+        viewerCards = cards;
         currentImage = index;
         zoom = 1;
         renderViewerImage();
@@ -2874,12 +2959,69 @@
       }
 
       function moveViewer(step) {
-        currentImage = (currentImage + step + detailCards.length) % detailCards.length;
+        currentImage = (currentImage + step + viewerCards.length) % viewerCards.length;
         zoom = 1;
         renderViewerImage();
       }
 
       renderDetailGallery('lily');
+
+      const portraitCarousel = document.querySelector('.portrait-carousel');
+      const portraitTrack = portraitCarousel.querySelector('.portrait-carousel__track');
+      const portraitCards = [...portraitTrack.querySelectorAll('.portrait-card')];
+      const portraitPosition = portraitCarousel.querySelector('.portrait-carousel__position');
+      let portraitIndex = 0;
+
+      function updatePortraitPosition() {
+        const trackLeft = portraitTrack.getBoundingClientRect().left;
+        portraitIndex = portraitCards.reduce((nearest, card, index) => {
+          const currentDistance = Math.abs(portraitCards[nearest].getBoundingClientRect().left - trackLeft);
+          const nextDistance = Math.abs(card.getBoundingClientRect().left - trackLeft);
+          return nextDistance < currentDistance ? index : nearest;
+        }, 0);
+        portraitPosition.textContent = `${String(portraitIndex + 1).padStart(2, '0')} / ${String(portraitCards.length).padStart(2, '0')}`;
+      }
+
+      function showPortrait(index) {
+        portraitIndex = (index + portraitCards.length) % portraitCards.length;
+        portraitTrack.scrollTo({
+          left: portraitCards[portraitIndex].offsetLeft,
+          behavior: reduceMotion ? 'auto' : 'smooth'
+        });
+        portraitPosition.textContent = `${String(portraitIndex + 1).padStart(2, '0')} / ${String(portraitCards.length).padStart(2, '0')}`;
+      }
+
+      portraitTrack.addEventListener('scroll', () => window.requestAnimationFrame(updatePortraitPosition), { passive: true });
+      portraitCarousel.querySelectorAll('[data-portrait-step]').forEach((button) => {
+        button.addEventListener('click', () => showPortrait(portraitIndex + Number(button.dataset.portraitStep)));
+      });
+
+      portraitCards.forEach((card, index) => {
+        card.addEventListener('click', () => openViewer(index, portraitCards));
+        card.addEventListener('keydown', (event) => {
+          if (event.key === 'Enter' || event.key === ' ') {
+            event.preventDefault();
+            openViewer(index, portraitCards);
+          }
+        });
+      });
+
+      if (!reduceMotion) {
+        window.setInterval(() => {
+          const bounds = portraitCarousel.getBoundingClientRect();
+          const isVisible = bounds.bottom > 0 && bounds.top < window.innerHeight;
+          if (
+            !document.hidden &&
+            document.querySelector('#profile').classList.contains('active') &&
+            isVisible &&
+            viewer.hidden &&
+            !portraitCarousel.matches(':hover') &&
+            !portraitCarousel.contains(document.activeElement)
+          ) {
+            showPortrait(portraitIndex + 1);
+          }
+        }, 4500);
+      }
 
       /* —— 灯箱：拖拽平移（放大后可用） —— */
       let dragging = false;
